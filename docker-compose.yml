@@ -1,0 +1,35 @@
+# SillyTavern Bangla — docker-compose.yml
+# Upstream অফিসিয়াল compose ফাইলের বাংলা-মন্তব্যসহ সংস্করণ।
+# উৎস: https://github.com/SillyTavern/SillyTavern (docker/docker-compose.yml)
+# ডক্স: https://docs.sillytavern.app/installation/docker/
+# ইমেজ যাচাই করা: ghcr.io/sillytavern/sillytavern (ট্যাগ latest, 1.10.8)
+
+services:
+  sillytavern:
+    container_name: sillytavern
+    hostname: sillytavern
+    image: ghcr.io/sillytavern/sillytavern:latest
+    environment:
+      - NODE_ENV=production
+      - FORCE_COLOR=1
+      # হেলথচেক হার্টবিট: ৩০ সেকেন্ড পর পর সার্ভার নিজের অবস্থা লেখে
+      - SILLYTAVERN_HEARTBEATINTERVAL=30
+    ports:
+      # হোস্টের 8000 -> কন্টেইনারের 8000 (ডিফল্ট পোর্ট)
+      - "8000:8000"
+    volumes:
+      # সেটিংস ও API কনফিগ (config.yaml এখানে থাকে)
+      - "./config:/home/node/app/config"
+      # চ্যাট ইতিহাস, ক্যারেক্টার, চ্যাটব্যাকআপ — সব ডেটা এখানে
+      - "./data:/home/node/app/data"
+      # প্লাগইন
+      - "./plugins:/home/node/app/plugins"
+      # থার্ড-পার্টি এক্সটেনশন
+      - "./extensions:/home/node/app/public/scripts/extensions/third-party"
+    healthcheck:
+      test: ["CMD", "node", "src/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
